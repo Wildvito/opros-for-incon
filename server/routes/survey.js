@@ -14,7 +14,8 @@ const validateSurvey = [
 router.post('/submit', validateSurvey, async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() });
+    console.error('Validation errors:', errors.array());
+    return res.status(400).json({ error: 'Ошибка валидации данных. Проверьте правильность заполнения формы.' });
   }
 
   const { fullName, email, modules } = req.body;
