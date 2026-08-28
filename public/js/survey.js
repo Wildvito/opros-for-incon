@@ -15,51 +15,134 @@ const modules = [
 
 const answerOptions = ['Интересен', 'Не интересен', 'Нужна дополнительная информация'];
 
+let currentStep = 1;
+const totalSteps = 13; // 1 step for personal info + 12 modules
+
 function renderModules() {
   const container = document.getElementById('modulesContainer');
   container.innerHTML = '';
 
-  modules.forEach(module => {
-    const moduleDiv = document.createElement('div');
-    moduleDiv.className = 'module-item';
-    moduleDiv.innerHTML = `
-      <h3>${module.title}</h3>
+  modules.forEach((module, index) => {
+    const stepNumber = index + 2; // Steps 2-13
+    const stepDiv = document.createElement('div');
+    stepDiv.className = 'form-step';
+    stepDiv.setAttribute('data-step', stepNumber);
+    stepDiv.innerHTML = `
+      <h2>${module.title}</h2>
       <div class="module-image-container">
         <img src="${module.image}" alt="${module.title}" class="module-image" loading="lazy">
         <div class="image-hint">Кликните для увеличения</div>
       </div>
-      <div class="module-options">
-        ${answerOptions.map((option, idx) => `
-          <label class="radio-option">
-            <input type="radio" name="module${module.number}" value="${option}" required>
-            <span>${option}</span>
-          </label>
-        `).join('')}
+      <div class="module-question">
+        <p><strong>Оцените данный модуль:</strong></p>
+        <div class="module-options">
+          ${answerOptions.map((option) => `
+            <label class="radio-option">
+              <input type="radio" name="module${module.number}" value="${option}" required>
+              <span>${option}</span>
+            </label>
+          `).join('')}
+        </div>
       </div>
     `;
-    container.appendChild(moduleDiv);
+    container.appendChild(stepDiv);
   });
 }
 
-function showMessage(type, text) {
-  const successMsg = document.getElementById('successMessage');
-  const errorMsg = document.getElementById('errorMessage');
-  const form = document.getElementById('surveyForm');
+function showStep(step) {
+  // Hide all steps
+  const steps = document.querySelectorAll('.form-step');
+  steps.forEach(s => s.classList.remove('active'));
 
-  if (type === 'success') {
-    form.style.display = 'none';
-    successMsg.classList.remove('hidden');
+  // Show current step
+  const currentStepEl = document.querySelector(`.form-step[data-step="${step}"]`);
+  if (currentStepEl) {
+    currentStepEl.classList.add('active');
+  }
+
+  // Update progress bar
+  const progress = (step / totalSteps) * 100;
+  document.getElementById('progressBar').style.width = progress + '%';
+  document.getElementById('progressText').textContent = `Шаг ${step} из ${totalSteps}`;
+
+  // Update buttons visibility
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const submitBtn = document.getElementById('submitBtn');
+
+  prevBtn.classList.toggle('hidden', step === 1);
+  nextBtn.classList.toggle('hidden', step === totalSteps);
+  submitBtn.classList.toggle('hidden', step !== totalSteps);
+
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function validateCurrentStep() {
+  const currentStepEl = document.querySelector(`.form-step[data-step="${currentStep}"]`);
+  if (!currentStepEl) return false;
+
+  // Step 1: Personal info
+  if (currentStep === 1) {
+    const fullName = document.getElementById('fullName');
+    const email = document.getElementById('email');
+
+    if (!fullName.value.trim() || fullName.value.trim().length < 2) {
+      showError('Пожалуйста, введите ФИО (минимум 2 символа)');
+      fullName.focus();
+      return false;
+    }
+
+    if (!email.value.trim() || !email.validity.valid) {
+      showError('Пожалуйста, введите корректный email');
+      email.focus();
+      return false;
+    }
+
+    return true;
+  }
+
+  // Steps 2-13: Modules
+  const moduleNumber = currentStep - 1;
+  const selectedOption = document.querySelector(`input[name="module${moduleNumber}"]:checked`);
+
+  if (!selectedOption) {
+    showError('Пожалуйста, выберите один из вариантов ответа');
+    return false;
+  }
+
+  return true;
+}
+
+function showError(message) {
+  const errorMsg = document.getElementById('errorMessage');
+  const errorText = document.getElementById('errorText');
+  errorText.textContent = message;
+  errorMsg.classList.remove('hidden');
+  setTimeout(() => {
     errorMsg.classList.add('hidden');
-  } else if (type === 'error') {
-    document.getElementById('errorText').textContent = text;
-    errorMsg.classList.remove('hidden');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 3000);
+}
+
+function nextStep() {
+  if (!validateCurrentStep()) {
+    return;
+  }
+
+  if (currentStep < totalSteps) {
+    currentStep++;
+    showStep(currentStep);
   }
 }
 
-document.getElementById('surveyForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
+function prevStep() {
+  if (currentStep > 1) {
+    currentStep--;
+    showStep(currentStep);
+  }
+}
 
+function collectFormData() {
   const formData = {
     fullName: document.getElementById('fullName').value.trim(),
     email: document.getElementById('email').value.trim(),
@@ -76,12 +159,24 @@ document.getElementById('surveyForm').addEventListener('submit', async (e) => {
     }
   });
 
-  if (formData.modules.length !== 12) {
-    showMessage('error', 'Пожалуйста, ответьте на все вопросы (выберите вариант для каждого модуля)');
+  return formData;
+}
+
+async function submitForm(e) {
+  e.preventDefault();
+
+  if (!validateCurrentStep()) {
     return;
   }
 
-  const submitButton = document.querySelector('.btn-submit');
+  const formData = collectFormData();
+
+  if (formData.modules.length !== 12) {
+    showError('Пожалуйста, ответьте на все вопросы');
+    return;
+  }
+
+  const submitButton = document.getElementById('submitBtn');
   submitButton.disabled = true;
   submitButton.textContent = 'Отправка...';
 
@@ -95,20 +190,39 @@ document.getElementById('surveyForm').addEventListener('submit', async (e) => {
     const data = await response.json();
 
     if (response.ok) {
-      showMessage('success');
+      document.getElementById('surveyForm').style.display = 'none';
+      document.querySelector('.progress-container').style.display = 'none';
+      document.getElementById('successMessage').classList.remove('hidden');
     } else {
-      showMessage('error', data.error || 'Неизвестная ошибка при отправке');
+      showError(data.error || 'Неизвестная ошибка при отправке');
       submitButton.disabled = false;
       submitButton.textContent = 'Отправить';
     }
   } catch (error) {
     console.error('Submission error:', error);
-    showMessage('error', 'Ошибка при отправке формы. Пожалуйста, попробуйте снова.');
+    showError('Ошибка при отправке формы. Пожалуйста, попробуйте снова.');
     submitButton.disabled = false;
     submitButton.textContent = 'Отправить';
   }
-});
+}
 
+// Initialize
 document.addEventListener('DOMContentLoaded', () => {
   renderModules();
+  showStep(1);
+
+  // Event listeners
+  document.getElementById('prevBtn').addEventListener('click', prevStep);
+  document.getElementById('nextBtn').addEventListener('click', nextStep);
+  document.getElementById('surveyForm').addEventListener('submit', submitForm);
+
+  // Allow Enter key to go to next step
+  document.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      if (currentStep < totalSteps) {
+        nextStep();
+      }
+    }
+  });
 });
