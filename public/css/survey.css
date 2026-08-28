@@ -12,7 +12,7 @@
   background: linear-gradient(90deg, #3498db, #2ecc71);
   border-radius: 4px;
   transition: width 0.3s ease;
-  width: 8.33%; /* 1/12 */
+  width: 7.69%; /* 1/13 */
 }
 
 .progress-text {

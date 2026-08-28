@@ -1,4 +1,5 @@
 const modules = [
+  { number: 1, title: 'Мои задачи', image: '/images/modules/1.jpg' },
   { number: 2, title: 'Звонки', image: '/images/modules/2.jpg' },
   { number: 3, title: 'Рация', image: '/images/modules/3.jpg' },
   { number: 4, title: 'Комплаенс', image: '/images/modules/4.jpg' },
@@ -15,7 +16,7 @@ const modules = [
 const answerOptions = ['Интересен', 'Не интересен', 'Нужна дополнительная информация'];
 
 let currentStep = 1;
-const totalSteps = 12; // 1 step for personal info + 11 modules
+const totalSteps = 13; // 1 step for personal info + 12 modules
 
 function renderModules() {
   const container = document.getElementById('modulesContainer');
@@ -170,7 +171,7 @@ async function submitForm(e) {
 
   const formData = collectFormData();
 
-  if (formData.modules.length !== 11) {
+  if (formData.modules.length !== 12) {
     showError('Пожалуйста, ответьте на все вопросы');
     return;
   }
