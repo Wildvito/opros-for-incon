@@ -1,7 +1,7 @@
 /* Progress bar */
 .progress-container {
-  margin-bottom: 30px;
-  padding: 20px;
+  margin-bottom: 15px;
+  padding: 10px 15px;
   background: white;
   border-radius: 8px;
   box-shadow: 0 2px 10px rgba(0,0,0,0.05);
@@ -16,10 +16,11 @@
 }
 
 .progress-text {
-  margin-top: 10px;
+  margin-top: 8px;
   text-align: center;
   font-weight: 500;
   color: #7f8c8d;
+  font-size: 14px;
 }
 
 /* Multi-step form */
@@ -34,17 +35,17 @@
 
 .intro-text {
   background: #f0f8ff;
-  padding: 30px;
+  padding: 15px 20px;
   border-radius: 8px;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
   border-left: 4px solid #3498db;
 }
 
 .intro-text p {
   margin: 0;
-  line-height: 1.8;
+  line-height: 1.6;
   color: #2c3e50;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
 }
 
@@ -92,7 +93,7 @@
 /* Module display */
 .module-image-container {
   position: relative;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
   text-align: center;
 }
 
@@ -129,12 +130,12 @@
 }
 
 .module-question {
-  margin-top: 30px;
+  margin-top: 15px;
 }
 
 .module-question p {
-  font-size: 18px;
-  margin-bottom: 20px;
+  font-size: 16px;
+  margin-bottom: 15px;
   color: #2c3e50;
 }
 
@@ -183,8 +184,8 @@
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  margin-top: 40px;
-  padding-top: 30px;
+  margin-top: 20px;
+  padding-top: 20px;
   border-top: 2px solid #ecf0f1;
 }
 
