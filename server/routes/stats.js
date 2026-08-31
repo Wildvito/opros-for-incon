@@ -57,6 +57,7 @@ router.get('/responses', requireAuth, async (req, res) => {
       ORDER BY sr.submitted_at DESC
     `);
 
+    console.log('Sample response data:', JSON.stringify(responses.rows[0], null, 2));
     res.json({ responses: responses.rows });
   } catch (error) {
     console.error('Responses fetch error:', error);

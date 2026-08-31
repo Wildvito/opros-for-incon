@@ -110,6 +110,12 @@ async function loadResponses() {
     const data = await response.json();
     responsesData = data.responses;
 
+    console.log('Loaded responses:', responsesData.length);
+    if (responsesData.length > 0) {
+      console.log('Sample response:', JSON.stringify(responsesData[0], null, 2));
+      console.log('Sample modules:', responsesData[0].modules);
+    }
+
     populateModuleFilter();
     renderSummaryTable(responsesData);
     renderResponsesTable(responsesData);
@@ -168,8 +174,18 @@ function renderSummaryTable(responses, filterModule = null, filterAnswer = null)
     return;
   }
 
-  filteredResponses.forEach(response => {
+  filteredResponses.forEach((response, idx) => {
     const date = new Date(response.submitted_at);
+
+    if (idx === 0) {
+      console.log('First response modules:', response.modules);
+      console.log('Looking for modules 1-12...');
+      for (let i = 1; i <= 12; i++) {
+        const moduleAnswer = response.modules.find(m => m.moduleNumber == i);
+        console.log(`Module ${i}:`, moduleAnswer);
+      }
+    }
+
     let rowHtml = `
       <td>${response.full_name}</td>
       <td>${response.email}</td>
