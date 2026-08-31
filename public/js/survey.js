@@ -149,8 +149,11 @@ function collectFormData() {
     modules: []
   };
 
+  console.log('Available modules:', modules);
+
   modules.forEach(module => {
     const selectedOption = document.querySelector(`input[name="module${module.number}"]:checked`);
+    console.log(`Module ${module.number} (${module.title}):`, selectedOption ? selectedOption.value : 'NOT SELECTED');
     if (selectedOption) {
       formData.modules.push({
         moduleNumber: module.number,
@@ -171,8 +174,11 @@ async function submitForm(e) {
 
   const formData = collectFormData();
 
+  console.log('Form data collected:', formData);
+  console.log('Modules count:', formData.modules.length);
+
   if (formData.modules.length !== 12) {
-    showError('Пожалуйста, ответьте на все вопросы');
+    showError(`Пожалуйста, ответьте на все вопросы (заполнено ${formData.modules.length} из 12)`);
     return;
   }
 
@@ -181,13 +187,16 @@ async function submitForm(e) {
   submitButton.textContent = 'Отправка...';
 
   try {
+    console.log('Sending request to server...');
     const response = await fetch('/api/survey/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(formData)
     });
 
+    console.log('Response status:', response.status);
     const data = await response.json();
+    console.log('Response data:', data);
 
     if (response.ok) {
       document.getElementById('surveyForm').style.display = 'none';

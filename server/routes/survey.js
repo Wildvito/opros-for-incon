@@ -12,10 +12,20 @@ const validateSurvey = [
 ];
 
 router.post('/submit', validateSurvey, async (req, res) => {
+  console.log('Received survey submission:', {
+    fullName: req.body.fullName,
+    email: req.body.email,
+    modulesCount: req.body.modules?.length,
+    modules: req.body.modules
+  });
+
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    console.error('Validation errors:', errors.array());
-    return res.status(400).json({ error: 'Ошибка валидации данных. Проверьте правильность заполнения формы.' });
+    console.error('Validation errors:', JSON.stringify(errors.array(), null, 2));
+    return res.status(400).json({
+      error: 'Ошибка валидации данных. Проверьте правильность заполнения формы.',
+      details: errors.array()
+    });
   }
 
   const { fullName, email, modules } = req.body;
@@ -39,11 +49,13 @@ router.post('/submit', validateSurvey, async (req, res) => {
     }
 
     await client.query('COMMIT');
+    console.log('Survey submitted successfully, response ID:', responseId);
     res.status(201).json({ success: true, message: 'Опрос успешно отправлен' });
   } catch (error) {
     await client.query('ROLLBACK');
     console.error('Survey submission error:', error);
-    res.status(500).json({ error: 'Не удалось отправить опрос' });
+    console.error('Error stack:', error.stack);
+    res.status(500).json({ error: 'Не удалось отправить опрос', details: error.message });
   } finally {
     client.release();
   }
