@@ -25,6 +25,9 @@ app.use(compression());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Trust Railway proxy for secure cookies
+app.set('trust proxy', 1);
+
 app.use(session({
   store: new pgSession({
     pool: pool,
@@ -36,6 +39,7 @@ app.use(session({
   cookie: {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'lax' : 'none',
     maxAge: 24 * 60 * 60 * 1000
   }
 }));
