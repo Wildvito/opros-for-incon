@@ -6,6 +6,7 @@ const pool = require('../config/database');
 const validateSurvey = [
   body('fullName').trim().isLength({ min: 2, max: 255 }).escape(),
   body('email').trim().notEmpty().withMessage('Email обязателен').isLength({ max: 255 }),
+  body('phone').optional({ nullable: true, checkFalsy: true }).trim().isLength({ max: 50 }),
   body('modules').isArray({ min: 12, max: 12 }),
   body('modules.*.moduleNumber').isInt({ min: 1, max: 12 }),
   body('modules.*.answer').isIn(['Интересен', 'Не интересен', 'Нужна дополнительная информация'])
@@ -28,15 +29,15 @@ router.post('/submit', validateSurvey, async (req, res) => {
     });
   }
 
-  const { fullName, email, modules } = req.body;
+  const { fullName, email, phone, modules } = req.body;
   const client = await pool.connect();
 
   try {
     await client.query('BEGIN');
 
     const responseResult = await client.query(
-      'INSERT INTO survey_responses (full_name, email, ip_address, user_agent) VALUES ($1, $2, $3, $4) RETURNING id',
-      [fullName, email, req.ip, req.get('user-agent')]
+      'INSERT INTO survey_responses (full_name, email, phone, ip_address, user_agent) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+      [fullName, email, phone || null, req.ip, req.get('user-agent')]
     );
 
     const responseId = responseResult.rows[0].id;

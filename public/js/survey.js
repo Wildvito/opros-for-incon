@@ -148,6 +148,7 @@ function collectFormData() {
   const formData = {
     fullName: document.getElementById('fullName').value.trim(),
     email: document.getElementById('email').value.trim(),
+    phone: document.getElementById('phone').value.trim() || null,
     modules: []
   };
 
@@ -217,10 +218,23 @@ async function submitForm(e) {
   }
 }
 
+// Preload module images
+function preloadImages() {
+  console.log('Preloading module images...');
+  modules.forEach(module => {
+    const img = new Image();
+    img.src = module.image;
+    console.log(`Preloading: ${module.image}`);
+  });
+}
+
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
   renderModules();
   showStep(1);
+
+  // Preload images while user fills in personal info
+  preloadImages();
 
   // Event listeners
   document.getElementById('prevBtn').addEventListener('click', prevStep);

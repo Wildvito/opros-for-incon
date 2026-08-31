@@ -135,7 +135,7 @@ function renderSummaryTable(responses, filterModule = null, filterAnswer = null)
   const tbody = document.getElementById('summaryTableBody');
 
   // Build table header
-  let headerHtml = '<tr><th>ФИО</th><th>Email</th><th>Дата</th>';
+  let headerHtml = '<tr><th>ФИО</th><th>Email</th><th>Телефон</th><th>Дата</th>';
 
   if (filterModule) {
     // Show only filtered module
@@ -164,7 +164,7 @@ function renderSummaryTable(responses, filterModule = null, filterAnswer = null)
   tbody.innerHTML = '';
 
   if (filteredResponses.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="${filterModule ? 4 : moduleTitles.length + 3}" style="text-align: center;">Нет данных</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${filterModule ? 5 : moduleTitles.length + 4}" style="text-align: center;">Нет данных</td></tr>`;
     return;
   }
 
@@ -173,6 +173,7 @@ function renderSummaryTable(responses, filterModule = null, filterAnswer = null)
     let rowHtml = `
       <td>${response.full_name}</td>
       <td>${response.email}</td>
+      <td>${response.phone || '-'}</td>
       <td>${date.toLocaleString('ru-RU')}</td>
     `;
 
@@ -234,6 +235,7 @@ function showResponseDetails(id) {
   let html = `
     <p><strong>ФИО:</strong> ${response.full_name}</p>
     <p><strong>Email:</strong> ${response.email}</p>
+    <p><strong>Телефон:</strong> ${response.phone || '-'}</p>
     <p><strong>Дата:</strong> ${new Date(response.submitted_at).toLocaleString('ru-RU')}</p>
     <h3>Ответы по модулям:</h3>
     <table class="details-table">
@@ -318,7 +320,7 @@ function exportToExcel(filterModule = null, filterAnswer = null) {
   const data = [];
 
   // Header row
-  const header = ['ФИО', 'Email', 'Дата'];
+  const header = ['ФИО', 'Email', 'Телефон', 'Дата'];
   if (filterModule) {
     header.push(`${filterModule}. ${moduleTitles[filterModule - 1]}`);
   } else {
@@ -334,6 +336,7 @@ function exportToExcel(filterModule = null, filterAnswer = null) {
     const row = [
       response.full_name,
       response.email,
+      response.phone || '-',
       date.toLocaleString('ru-RU')
     ];
 
@@ -358,6 +361,7 @@ function exportToExcel(filterModule = null, filterAnswer = null) {
   const colWidths = [
     { wch: 25 }, // ФИО
     { wch: 30 }, // Email
+    { wch: 20 }, // Телефон
     { wch: 20 }  // Дата
   ];
 

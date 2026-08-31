@@ -43,6 +43,7 @@ router.get('/responses', requireAuth, async (req, res) => {
         sr.id,
         sr.full_name,
         sr.email,
+        sr.phone,
         sr.submitted_at,
         json_agg(
           json_build_object(
@@ -70,6 +71,7 @@ router.get('/export', requireAuth, async (req, res) => {
         sr.id,
         sr.full_name,
         sr.email,
+        sr.phone,
         sr.submitted_at,
         m.module_number,
         m.title,
@@ -80,10 +82,10 @@ router.get('/export', requireAuth, async (req, res) => {
       ORDER BY sr.submitted_at DESC, m.module_number
     `);
 
-    let csv = 'ID,ФИО,Email,Дата отправки,Номер модуля,Название модуля,Ответ\n';
+    let csv = 'ID,ФИО,Email,Телефон,Дата отправки,Номер модуля,Название модуля,Ответ\n';
 
     responses.rows.forEach(row => {
-      csv += `${row.id},"${row.full_name}","${row.email}","${row.submitted_at}",${row.module_number},"${row.title}","${row.answer}"\n`;
+      csv += `${row.id},"${row.full_name}","${row.email}","${row.phone || ''}","${row.submitted_at}",${row.module_number},"${row.title}","${row.answer}"\n`;
     });
 
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
