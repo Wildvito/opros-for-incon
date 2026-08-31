@@ -17,6 +17,24 @@ async function autoInitDB() {
 
     if (tableCheck.rows[0].exists) {
       console.log('✓ База данных уже инициализирована');
+
+      // Проверяем и добавляем колонку phone если её нет
+      const phoneColumnCheck = await client.query(`
+        SELECT column_name
+        FROM information_schema.columns
+        WHERE table_name = 'survey_responses'
+        AND column_name = 'phone'
+      `);
+
+      if (phoneColumnCheck.rows.length === 0) {
+        console.log('Добавление колонки phone...');
+        await client.query(`
+          ALTER TABLE survey_responses
+          ADD COLUMN phone VARCHAR(50)
+        `);
+        console.log('✅ Колонка phone добавлена');
+      }
+
       return;
     }
 
