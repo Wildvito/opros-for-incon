@@ -6,6 +6,8 @@ const pool = require('../config/database');
 router.post('/login', async (req, res) => {
   const { username, password } = req.body;
 
+  console.log('Login attempt:', { username, passwordLength: password?.length });
+
   if (!username || !password) {
     return res.status(400).json({ error: 'Введите имя пользователя и пароль' });
   }
@@ -16,6 +18,8 @@ router.post('/login', async (req, res) => {
       [username]
     );
 
+    console.log('User lookup result:', { found: result.rows.length > 0, username });
+
     if (result.rows.length === 0) {
       return res.status(401).json({ error: 'Неверное имя пользователя или пароль' });
     }
@@ -23,12 +27,16 @@ router.post('/login', async (req, res) => {
     const admin = result.rows[0];
     const passwordMatch = await bcrypt.compare(password, admin.password_hash);
 
+    console.log('Password match:', passwordMatch);
+
     if (!passwordMatch) {
       return res.status(401).json({ error: 'Неверное имя пользователя или пароль' });
     }
 
     req.session.adminId = admin.id;
     req.session.username = admin.username;
+
+    console.log('Login successful, session created:', { adminId: admin.id, username: admin.username });
 
     res.json({ success: true, message: 'Вход выполнен успешно' });
   } catch (error) {
