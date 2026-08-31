@@ -155,7 +155,7 @@ function renderSummaryTable(responses, filterModule = null, filterAnswer = null)
 
   if (filterModule && filterAnswer) {
     filteredResponses = responses.filter(response => {
-      const moduleAnswer = response.modules.find(m => m.modulenumber == filterModule);
+      const moduleAnswer = response.modules.find(m => m.moduleNumber == filterModule);
       return moduleAnswer && moduleAnswer.answer === filterAnswer;
     });
   }
@@ -178,11 +178,11 @@ function renderSummaryTable(responses, filterModule = null, filterAnswer = null)
     `;
 
     if (filterModule) {
-      const moduleAnswer = response.modules.find(m => m.modulenumber == filterModule);
+      const moduleAnswer = response.modules.find(m => m.moduleNumber == filterModule);
       rowHtml += `<td>${moduleAnswer ? moduleAnswer.answer : '-'}</td>`;
     } else {
       for (let i = 1; i <= 12; i++) {
-        const moduleAnswer = response.modules.find(m => m.modulenumber == i);
+        const moduleAnswer = response.modules.find(m => m.moduleNumber == i);
         rowHtml += `<td>${moduleAnswer ? moduleAnswer.answer : '-'}</td>`;
       }
     }
@@ -249,10 +249,10 @@ function showResponseDetails(id) {
   `;
 
   response.modules.forEach((module) => {
-    const title = moduleTitles[module.modulenumber - 1] || `Модуль ${module.modulenumber}`;
+    const title = moduleTitles[module.moduleNumber - 1] || `Модуль ${module.moduleNumber}`;
     html += `
       <tr>
-        <td>${module.modulenumber}. ${title}</td>
+        <td>${module.moduleNumber}. ${title}</td>
         <td>${module.answer}</td>
       </tr>
     `;
@@ -311,7 +311,7 @@ function exportToExcel(filterModule = null, filterAnswer = null) {
 
   if (filterModule && filterAnswer) {
     filteredResponses = responsesData.filter(response => {
-      const moduleAnswer = response.modules.find(m => m.modulenumber == filterModule);
+      const moduleAnswer = response.modules.find(m => m.moduleNumber == filterModule);
       return moduleAnswer && moduleAnswer.answer === filterAnswer;
     });
   }
@@ -341,11 +341,11 @@ function exportToExcel(filterModule = null, filterAnswer = null) {
     ];
 
     if (filterModule) {
-      const moduleAnswer = response.modules.find(m => m.modulenumber == filterModule);
+      const moduleAnswer = response.modules.find(m => m.moduleNumber == filterModule);
       row.push(moduleAnswer ? moduleAnswer.answer : '-');
     } else {
       for (let i = 1; i <= 12; i++) {
-        const moduleAnswer = response.modules.find(m => m.modulenumber == i);
+        const moduleAnswer = response.modules.find(m => m.moduleNumber == i);
         row.push(moduleAnswer ? moduleAnswer.answer : '-');
       }
     }
