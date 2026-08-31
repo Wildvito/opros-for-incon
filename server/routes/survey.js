@@ -5,7 +5,7 @@ const pool = require('../config/database');
 
 const validateSurvey = [
   body('fullName').trim().isLength({ min: 2, max: 255 }).escape(),
-  body('email').trim().isEmail().normalizeEmail(),
+  body('email').trim().isEmail({ require_tld: false }).normalizeEmail(),
   body('modules').isArray({ min: 12, max: 12 }),
   body('modules.*.moduleNumber').isInt({ min: 1, max: 12 }),
   body('modules.*.answer').isIn(['Интересен', 'Не интересен', 'Нужна дополнительная информация'])
