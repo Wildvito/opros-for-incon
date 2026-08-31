@@ -93,8 +93,10 @@ function validateCurrentStep() {
       return false;
     }
 
-    if (!email.value.trim() || !email.validity.valid) {
-      showError('Пожалуйста, введите корректный email');
+    const emailValue = email.value.trim();
+    // Простая проверка: должен быть @ и символы до и после него
+    if (!emailValue || !emailValue.includes('@') || emailValue.indexOf('@') === 0 || emailValue.indexOf('@') === emailValue.length - 1) {
+      showError('Пожалуйста, введите корректный email (например: name@company.com)');
       email.focus();
       return false;
     }
