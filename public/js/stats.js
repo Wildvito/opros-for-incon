@@ -1,5 +1,11 @@
 let charts = [];
 let responsesData = [];
+const moduleTitles = [
+  'Мои задачи', 'Звонки', 'Рация', 'Комплаенс', 'Карты (3D цифровой двойник)',
+  'Охрана труда и промышленная безопасность', 'Медицина',
+  'Планирование ремонтов и исполнение работ', 'Ситуационный центр',
+  'Электронная торговая площадка', 'Тикет-система', 'Взаимодействие с контрагентами'
+];
 
 async function loadStats() {
   try {
@@ -104,10 +110,86 @@ async function loadResponses() {
     const data = await response.json();
     responsesData = data.responses;
 
+    populateModuleFilter();
+    renderSummaryTable(responsesData);
     renderResponsesTable(responsesData);
   } catch (error) {
     console.error('Error loading responses:', error);
   }
+}
+
+function populateModuleFilter() {
+  const filterModule = document.getElementById('filterModule');
+  filterModule.innerHTML = '<option value="">Все модули</option>';
+
+  moduleTitles.forEach((title, index) => {
+    const option = document.createElement('option');
+    option.value = index + 1;
+    option.textContent = `${index + 1}. ${title}`;
+    filterModule.appendChild(option);
+  });
+}
+
+function renderSummaryTable(responses, filterModule = null, filterAnswer = null) {
+  const thead = document.getElementById('summaryTableHead');
+  const tbody = document.getElementById('summaryTableBody');
+
+  // Build table header
+  let headerHtml = '<tr><th>ФИО</th><th>Email</th><th>Дата</th>';
+
+  if (filterModule) {
+    // Show only filtered module
+    headerHtml += `<th>${filterModule}. ${moduleTitles[filterModule - 1]}</th>`;
+  } else {
+    // Show all modules
+    moduleTitles.forEach((title, index) => {
+      headerHtml += `<th>${index + 1}. ${title}</th>`;
+    });
+  }
+
+  headerHtml += '</tr>';
+  thead.innerHTML = headerHtml;
+
+  // Filter responses
+  let filteredResponses = responses;
+
+  if (filterModule && filterAnswer) {
+    filteredResponses = responses.filter(response => {
+      const moduleAnswer = response.modules.find(m => m.modulenumber == filterModule);
+      return moduleAnswer && moduleAnswer.answer === filterAnswer;
+    });
+  }
+
+  // Build table body
+  tbody.innerHTML = '';
+
+  if (filteredResponses.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="${filterModule ? 4 : moduleTitles.length + 3}" style="text-align: center;">Нет данных</td></tr>`;
+    return;
+  }
+
+  filteredResponses.forEach(response => {
+    const date = new Date(response.submitted_at);
+    let rowHtml = `
+      <td>${response.full_name}</td>
+      <td>${response.email}</td>
+      <td>${date.toLocaleString('ru-RU')}</td>
+    `;
+
+    if (filterModule) {
+      const moduleAnswer = response.modules.find(m => m.modulenumber == filterModule);
+      rowHtml += `<td>${moduleAnswer ? moduleAnswer.answer : '-'}</td>`;
+    } else {
+      for (let i = 1; i <= 12; i++) {
+        const moduleAnswer = response.modules.find(m => m.modulenumber == i);
+        rowHtml += `<td>${moduleAnswer ? moduleAnswer.answer : '-'}</td>`;
+      }
+    }
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = rowHtml;
+    tbody.appendChild(tr);
+  });
 }
 
 function renderResponsesTable(responses) {
@@ -164,13 +246,6 @@ function showResponseDetails(id) {
       <tbody>
   `;
 
-  const moduleTitles = [
-    'Мои задачи', 'Звонки', 'Рация', 'Комплаенс', 'Карты (3D цифровой двойник)',
-    'Охрана труда и промышленная безопасность', 'Медицина',
-    'Планирование ремонтов и исполнение работ', 'Ситуационный центр',
-    'Электронная торговая площадка', 'Тикет-система', 'Взаимодействие с контрагентами'
-  ];
-
   response.modules.forEach((module) => {
     const title = moduleTitles[module.modulenumber - 1] || `Модуль ${module.modulenumber}`;
     html += `
@@ -201,9 +276,114 @@ document.getElementById('refreshBtn')?.addEventListener('click', () => {
   loadResponses();
 });
 
-document.getElementById('exportBtn')?.addEventListener('click', () => {
-  window.location.href = '/api/stats/export';
+document.getElementById('applyFilters')?.addEventListener('click', () => {
+  const filterModule = document.getElementById('filterModule').value;
+  const filterAnswer = document.getElementById('filterAnswer').value;
+
+  renderSummaryTable(
+    responsesData,
+    filterModule ? parseInt(filterModule) : null,
+    filterAnswer || null
+  );
 });
+
+document.getElementById('resetFilters')?.addEventListener('click', () => {
+  document.getElementById('filterModule').value = '';
+  document.getElementById('filterAnswer').value = '';
+  renderSummaryTable(responsesData);
+});
+
+document.getElementById('exportExcel')?.addEventListener('click', () => {
+  const filterModule = document.getElementById('filterModule').value;
+  const filterAnswer = document.getElementById('filterAnswer').value;
+
+  exportToExcel(
+    filterModule ? parseInt(filterModule) : null,
+    filterAnswer || null
+  );
+});
+
+function exportToExcel(filterModule = null, filterAnswer = null) {
+  // Filter responses
+  let filteredResponses = responsesData;
+
+  if (filterModule && filterAnswer) {
+    filteredResponses = responsesData.filter(response => {
+      const moduleAnswer = response.modules.find(m => m.modulenumber == filterModule);
+      return moduleAnswer && moduleAnswer.answer === filterAnswer;
+    });
+  }
+
+  // Prepare data
+  const data = [];
+
+  // Header row
+  const header = ['ФИО', 'Email', 'Дата'];
+  if (filterModule) {
+    header.push(`${filterModule}. ${moduleTitles[filterModule - 1]}`);
+  } else {
+    moduleTitles.forEach((title, index) => {
+      header.push(`${index + 1}. ${title}`);
+    });
+  }
+  data.push(header);
+
+  // Data rows
+  filteredResponses.forEach(response => {
+    const date = new Date(response.submitted_at);
+    const row = [
+      response.full_name,
+      response.email,
+      date.toLocaleString('ru-RU')
+    ];
+
+    if (filterModule) {
+      const moduleAnswer = response.modules.find(m => m.modulenumber == filterModule);
+      row.push(moduleAnswer ? moduleAnswer.answer : '-');
+    } else {
+      for (let i = 1; i <= 12; i++) {
+        const moduleAnswer = response.modules.find(m => m.modulenumber == i);
+        row.push(moduleAnswer ? moduleAnswer.answer : '-');
+      }
+    }
+
+    data.push(row);
+  });
+
+  // Create workbook and worksheet
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(data);
+
+  // Set column widths
+  const colWidths = [
+    { wch: 25 }, // ФИО
+    { wch: 30 }, // Email
+    { wch: 20 }  // Дата
+  ];
+
+  if (filterModule) {
+    colWidths.push({ wch: 30 });
+  } else {
+    for (let i = 0; i < 12; i++) {
+      colWidths.push({ wch: 30 });
+    }
+  }
+
+  ws['!cols'] = colWidths;
+
+  // Add worksheet to workbook
+  XLSX.utils.book_append_sheet(wb, ws, 'Ответы');
+
+  // Generate filename
+  let filename = 'qollab-survey';
+  if (filterModule && filterAnswer) {
+    filename += `-module${filterModule}-${filterAnswer}`;
+  }
+  filename += '.xlsx';
+
+  // Save file
+  XLSX.writeFile(wb, filename);
+}
 
 document.getElementById('logoutBtn')?.addEventListener('click', async () => {
   try {

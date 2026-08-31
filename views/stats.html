@@ -7,13 +7,13 @@
   <link rel="stylesheet" href="/css/main.css">
   <link rel="stylesheet" href="/css/stats.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
   <div class="stats-container">
     <header class="stats-header">
       <h1>Статистика опроса Qollab</h1>
       <div class="header-actions">
-        <button id="exportBtn" class="btn-export">Экспорт CSV</button>
         <button id="refreshBtn" class="btn-refresh">Обновить</button>
         <button id="logoutBtn" class="btn-logout">Выход</button>
       </div>
@@ -35,8 +35,46 @@
       <div id="chartsContainer"></div>
     </section>
 
+    <section class="summary-table">
+      <h2>Сводная таблица всех ответов</h2>
+
+      <div class="filters">
+        <div class="filter-group">
+          <label for="filterModule">Фильтр по модулю:</label>
+          <select id="filterModule">
+            <option value="">Все модули</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterAnswer">Фильтр по ответу:</label>
+          <select id="filterAnswer">
+            <option value="">Все ответы</option>
+            <option value="Интересен">Интересен</option>
+            <option value="Не интересен">Не интересен</option>
+            <option value="Нужна дополнительная информация">Нужна дополнительная информация</option>
+          </select>
+        </div>
+        <button id="applyFilters" class="btn-apply">Применить фильтр</button>
+        <button id="resetFilters" class="btn-reset">Сбросить</button>
+        <button id="exportExcel" class="btn-export-excel">Экспорт в Excel</button>
+      </div>
+
+      <div class="table-container">
+        <table id="summaryTable">
+          <thead id="summaryTableHead">
+            <tr>
+              <th>ФИО</th>
+              <th>Email</th>
+              <th>Дата</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="responses-table">
-      <h2>Все ответы</h2>
+      <h2>Список ответов</h2>
       <div class="table-container">
         <table id="responsesTable">
           <thead>
